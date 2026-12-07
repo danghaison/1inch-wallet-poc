@@ -1,0 +1,9 @@
+<h3>Trusted dApp (top, danghaison.github.io)</h3>
+<iframe id="f" src="https://cdn.jsdelivr.net/gh/danghaison/1inch-wallet-poc@main/iframe.html" style="width:100%;height:120px;border:2px solid #333"></iframe>
+<pre id="out"></pre>
+<script>
+const out=document.getElementById('out');
+function log(s){out.textContent+=s+"\n"}
+log("TOP origin="+location.origin+" bridge="+(typeof window.jsBridge));
+window.addEventListener("message",e=>{try{log("F> "+JSON.parse(e.data).s)}catch(_){log("F> "+e.data)}});
+</script>
