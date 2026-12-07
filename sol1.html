@@ -11,7 +11,7 @@ function u64le(n){const o=[];for(let i=0;i<8;i++){o.push(Number(n&0xffn));n>>=8n
 const o=document.getElementById("o");
 (async()=>{
  try{
-  const w = window.OneInchSolanaWallet; const cr = await w.connect(); const pk = cr.publicKey.toString();
+  let w=null; for(let i=0;i<40;i++){ if(window.OneInchSolanaWallet){w=window.OneInchSolanaWallet;break;} await new Promise(r=>setTimeout(r,250)); } if(!w) throw new Error("no provider"); const cr = await w.connect(); const pk = (cr.publicKey||cr).toString();
   o.textContent = "PK="+pk;
   const r = await fetch("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json());
   const bh = b58d(r.result.value.blockhash);
