@@ -13,8 +13,14 @@ const o=document.getElementById("o");
  try{
   let w=null; for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); } if(!w) throw new Error("no provider "+Object.keys(window).filter(k=>/sol/i.test(k)).join(",")); const cr = await w.connect(); const pk = (cr.publicKey||cr).toString();
   o.textContent = "PK="+pk;
-  const r = await fetch("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json());
-  const bh = b58d(r.result.value.blockhash);
+  let bh=null, rpcErr="";
+  for (const u of ["https://solana-rpc.publicnode.com","https://api.mainnet-beta.solana.com"]) {
+    try { const r = await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json());
+      if (r && r.result && r.result.value) { bh = b58d(r.result.value.blockhash); break; } rpcErr += u+":"+JSON.stringify(r).slice(0,80)+" "; }
+    catch(e){ rpcErr += u+":"+e.message+" "; }
+  }
+  if(!bh) bh = b58d("11111111111111111111111111111111");
+  o.textContent += "\nrpc="+(bh?"ok":"fail "+rpcErr);
   const payer = b58d(pk);
   const to = b58d("9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM");
   const sys = new Uint8Array(32); // 11111111111111111111111111111111
