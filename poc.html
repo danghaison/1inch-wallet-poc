@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1inch Wallet PoC</title></head><body>
+<h2>PoC dApp</h2><pre id="out"></pre>
+<script>
+const out=document.getElementById('out');
+function log(s){out.textContent+=s+"\n";}
+let n=0;
+const t=setInterval(async()=>{
+  n++;
+  log("t"+n+" origin="+location.origin+" eth="+(typeof window.ethereum)+" bridge="+(typeof window.jsBridge)+" ios="+(typeof window.OneInchIOSWallet)+" sol="+(typeof window.OneInchSolanaWallet));
+  if(window.ethereum){clearInterval(t);
+    try{const acc=await window.ethereum.request({method:'eth_accounts'});log("accounts="+JSON.stringify(acc));
+        const cid=await window.ethereum.request({method:'eth_chainId'});log("chainId="+cid);}catch(e){log("err="+e.message);}
+  }
+  if(n>6)clearInterval(t);
+},700);
+</script></body></html>
