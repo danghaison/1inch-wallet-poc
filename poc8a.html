@@ -1,0 +1,13 @@
+<h3>decode test: USDC transfer</h3><pre id="out"></pre>
+<script>
+const out=document.getElementById('out');function log(s){out.textContent+=s+"\n"}
+const A="0xB849E24167c39F2e78c632E556ad5A7323721ff8";
+const USDC="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+const TO="0x2222222222222222222222222222222222222222";
+const data="0xa9059cbb"+"000000000000000000000000"+TO.slice(2)+"00000000000000000000000000000000000000000000000000000000000f4240";
+function rpc(id,m,p){window.jsBridge.postEvmMessage(JSON.stringify({id:id,jsonrpc:"2.0",method:m,params:p}))}
+log("bridge="+(typeof window.jsBridge));
+rpc(800,"eth_requestAccounts",[]);
+setTimeout(()=>{log("switch 0x1");rpc(801,"wallet_switchEthereumChain",[{chainId:"0x1"}])},1500);
+setTimeout(()=>{log("transfer");rpc(802,"eth_sendTransaction",[{from:A,to:USDC,value:"0x0",data:data}])},4000);
+</script>
