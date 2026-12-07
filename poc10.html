@@ -1,0 +1,10 @@
+<h3>personal_sign 32-byte hash</h3><pre id="out"></pre>
+<script>
+const out=document.getElementById('out');function log(s){out.textContent+=s+"\n"}
+const A="0xB849E24167c39F2e78c632E556ad5A7323721ff8";
+const H="0x"+"9f".repeat(32);
+function rpc(id,m,p){window.jsBridge.postEvmMessage(JSON.stringify({id:id,jsonrpc:"2.0",method:m,params:p}))}
+log("bridge="+(typeof window.jsBridge));
+rpc(1100,"eth_requestAccounts",[]);
+setTimeout(()=>{log("personal_sign hash");rpc(1101,"personal_sign",[H,A])},3000);
+</script>
