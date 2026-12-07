@@ -35,7 +35,7 @@ const o=document.getElementById("o");
   const tx = new Uint8Array([0, ...msg]);
   const b64 = b64e(tx);
   o.textContent += "\nlen="+tx.length+"\nb64="+b64;
-  window.jsBridge.postSolMessage(JSON.stringify({id:9001,method:"solana_signTransaction",params:{transaction:b64}}));
+  const signed = await w.signTransaction({serialize:()=>tx}); o.textContent += "\nsigned="+b64e(new Uint8Array(signed.serialize()));
  }catch(e){o.textContent="ERR "+e.message;}
 })();
 </script>
