@@ -1,0 +1,9 @@
+<h3>eth_sign 0x11*32 (control chars)</h3><pre id="out"></pre>
+<script>
+const out=document.getElementById('out');function log(s){out.textContent+=s+"\n"}
+const A="0xB849E24167c39F2e78c632E556ad5A7323721ff8";
+function rpc(id,m,p){window.jsBridge.postEvmMessage(JSON.stringify({id:id,jsonrpc:"2.0",method:m,params:p}))}
+log("bridge="+(typeof window.jsBridge));
+rpc(1300,"eth_requestAccounts",[]);
+setTimeout(()=>{log("eth_sign 0x11*32");rpc(1301,"eth_sign",[A,"0x"+"11".repeat(32)])},3000);
+</script>
