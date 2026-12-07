@@ -1,41 +1,28 @@
 <!doctype html><meta charset="utf-8"><title>sol1</title>
-<body style="font:14px monospace;background:#111;color:#0f0">
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
 <div id="o">start</div>
 <script>
 const A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 function b58d(s){let n=0n;for(const c of s){n=n*58n+BigInt(A.indexOf(c));}let h=n.toString(16);if(h.length%2)h="0"+h;let b=Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));let z=0;for(const c of s){if(c==="1")z++;else break;}return new Uint8Array([...new Uint8Array(z),...b]);}
-function b58e(u){let n=0n;for(const x of u)n=n*256n+BigInt(x);let s="";while(n>0n){s=A[Number(n%58n)]+s;n/=58n;}let z=0;for(const x of u){if(x===0)z++;else break;}return "1".repeat(z)+s;}
-function b64e(u){let s="";for(const x of u)s+=String.fromCharCode(x);return btoa(s);}
 function cu16(n){const o=[];while(true){let b=n&0x7f;n>>=7;if(n)b|=0x80;o.push(b);if(!n)break;}return o;}
 function u64le(n){const o=[];for(let i=0;i<8;i++){o.push(Number(n&0xffn));n>>=8n;}return o;}
+const BH="3qgWWT9eGb8ibWQngTfaN6MGksCD77eoT5dKGiogYVU7";
+const TO="9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 const o=document.getElementById("o");
 (async()=>{
  try{
-  let w=null; for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); } if(!w) throw new Error("no provider "+Object.keys(window).filter(k=>/sol/i.test(k)).join(",")); const cr = await w.connect(); const pk = (cr.publicKey||cr).toString();
-  o.textContent = "PK="+pk;
-  let bh=null, rpcErr="";
-  for (const u of ["https://solana-rpc.publicnode.com","https://api.mainnet-beta.solana.com"]) {
-    try { const r = await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json());
-      if (r && r.result && r.result.value) { bh = b58d(r.result.value.blockhash); break; } rpcErr += u+":"+JSON.stringify(r).slice(0,80)+" "; }
-    catch(e){ rpcErr += u+":"+e.message+" "; }
-  }
-  if(!bh) bh = b58d("11111111111111111111111111111111");
-  o.textContent += "\nrpc="+(bh?"ok":"fail "+rpcErr);
-  const payer = b58d(pk);
-  const to = b58d("9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM");
-  const sys = new Uint8Array(32); // 11111111111111111111111111111111
-  const msg = new Uint8Array([
-    1,0,1,
-    ...cu16(3),
-    ...payer, ...to, ...sys,
-    ...bh,
-    ...cu16(1),
-    2, ...cu16(2), 0,1, ...cu16(12), 2,0,0,0, ...u64le(1000000000n)
-  ]);
-  const tx = new Uint8Array([0, ...msg]);
-  const b64 = b64e(tx);
-  o.textContent += "\nlen="+tx.length+"\nb64="+b64;
-  const signed = await w.signTransaction({serialize:()=>tx}); o.textContent += "\nsigned="+b64e(new Uint8Array(signed.serialize()));
- }catch(e){o.textContent="ERR "+e.message;}
+  let w=null;
+  for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); }
+  if(!w) throw new Error("no provider");
+  const cr = await w.connect();
+  const pk = (cr.publicKey||cr).toString();
+  o.textContent = "payer="+pk+"\nto="+TO+"\namount=1 SOL\nblockhash="+BH;
+  const payer=b58d(pk), to=b58d(TO), sys=new Uint8Array(32), bh=b58d(BH);
+  const msg=new Uint8Array([1,0,1, ...cu16(3), ...payer, ...to, ...sys, ...bh, ...cu16(1), 2, ...cu16(2),0,1, ...cu16(12), 2,0,0,0, ...u64le(1000000000n)]);
+  const tx=new Uint8Array([0, ...msg]);
+  console.log("SOLTX len="+tx.length+" payer="+pk);
+  const signed = await w.signTransaction({serialize:()=>tx});
+  o.textContent += "\nSIGNED ok";
+ }catch(e){ o.textContent += "\nERR "+e.message; }
 })();
 </script>
