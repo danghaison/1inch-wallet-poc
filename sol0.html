@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="font:12px monospace;background:#111;color:#0f0">
+<div id="o">start</div>
+<script>
+setTimeout(()=>{
+ const ks=Object.keys(window).filter(k=>/inch|sol|eth|bridge|wallet/i.test(k));
+ document.getElementById("o").textContent = ks.join("\n") + "\n--\n" + (typeof window.jsBridge) + " " + (typeof window.proxyJsBridgeSol);
+},1500);
+</script>
