@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>poc15 unknown calldata</title></head>
+<body>
+<h3>poc15 — eth_sendTransaction with unknown selector</h3>
+<pre id="log"></pre>
+<script>
+const log = (m) => { document.getElementById('log').textContent += m + "\n"; };
+const A = "0xB849E24167c39F2e78c632E556ad5A7323721ff8";
+const USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+let id = 1500;
+function rpc(method, params) {
+  return new Promise((res) => {
+    const myId = ++id;
+    const h = (e) => {
+      const d = JSON.parse(e.data);
+      if (d.id === myId) { window.removeEventListener('message', h); res(d); }
+    };
+    window.addEventListener('message', h);
+    jsBridge.postEvmMessage(JSON.stringify({ id: myId, method, params }));
+    setTimeout(() => res({ timeout: true }), 20000);
+  });
+}
+(async () => {
+  log("origin=" + location.origin + " bridge=" + typeof window.jsBridge);
+  const acc = await rpc("eth_requestAccounts", []);
+  log("accounts=" + JSON.stringify(acc));
+  // 1) unknown selector 0xdeadbeef on USDC with one 32-byte arg
+  const data1 = "0xdeadbeef" + "11".repeat(32);
+  log("sending tx1 data=" + data1);
+  const r1 = await rpc("eth_sendTransaction", [{ from: A, to: USDC, value: "0x0", data: data1 }]);
+  log("tx1=" + JSON.stringify(r1));
+})();
+</script>
+</body></html>
