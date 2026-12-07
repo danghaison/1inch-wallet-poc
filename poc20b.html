@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>poc20b solana signMessage</title></head>
+<body>
+<h3>poc20b — Solana signMessage (provider default display)</h3>
+<pre id="log"></pre>
+<script>
+const log = (m) => { document.getElementById("log").textContent += m + "\n"; };
+let id = 2100;
+function sol(method, params) {
+  const myId = ++id;
+  jsBridge.postSolMessage(JSON.stringify({ id: myId, method: method, params: params }));
+  log("sol " + method + " id=" + myId + " params=" + JSON.stringify(params));
+}
+function b64(bytes) { return btoa(String.fromCharCode.apply(null, bytes)); }
+function go() {
+  log("origin=" + location.origin + " bridge=" + typeof window.jsBridge);
+  // exactly what the 1inch provider sends: base64 + display "usf8"
+  sol("signMessage", { message: b64(new TextEncoder().encode("Hello 1inch")), display: "usf8" });
+}
+go();
+</script>
+</body></html>
