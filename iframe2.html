@@ -1,0 +1,10 @@
+<html><body style="font:11px monospace"><div id="o"></div><script>
+function send(o){parent.postMessage(JSON.stringify(o),"*")}
+function L(s){document.getElementById("o").textContent+=s+"\n";send({s:s})}
+L("IFRAME origin="+location.origin+" bridge="+(typeof window.jsBridge));
+function rpc(id,m,p){window.jsBridge.postEvmMessage(JSON.stringify({id:id,jsonrpc:"2.0",method:m,params:p}))}
+if(typeof window.jsBridge!=="undefined"){
+  rpc(1200,"eth_requestAccounts",[]);
+  setTimeout(()=>{L("sendTransaction");rpc(1201,"eth_sendTransaction",[{from:"0xB849E24167c39F2e78c632E556ad5A7323721ff8",to:"0x3333333333333333333333333333333333333333",value:"0x0"}])},3000);
+}
+</script></body></html>
