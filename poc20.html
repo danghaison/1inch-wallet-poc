@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>poc20 solana signMessage</title></head>
+<body>
+<h3>poc20 — Solana signMessage display</h3>
+<pre id="log"></pre>
+<script>
+const log = (m) => { document.getElementById('log').textContent += m + "\n"; };
+let id = 2000;
+function sol(method, params) {
+  const myId = ++id;
+  jsBridge.postSolMessage(JSON.stringify({ id: myId, method, params }));
+  log("sol " + method + " id=" + myId);
+}
+function b64(bytes) { return btoa(String.fromCharCode(...bytes)); }
+(async () => {
+  log("origin=" + location.origin + " solBridge=" + typeof window.jsBridge);
+  // 1) plain text message
+  sol("signMessage", { message: b64(new TextEncoder().encode("Hello 1inch")), display: "utf8" });
+  await new Promise(r => setTimeout(r, 4000));
+  // 2) 32-byte binary hash (0x11 x32) — not UTF-8 text
+  sol("signMessage", { message: b64(new Uint8Array(32).fill(0x11)), display: "utf8" });
+})();
+</script>
+</body></html>
