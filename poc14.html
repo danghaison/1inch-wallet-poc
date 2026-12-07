@@ -1,0 +1,10 @@
+<h3>switch to unknown chain 9999</h3><pre id="out"></pre>
+<script>
+const out=document.getElementById('out');function log(s){out.textContent+=s+"\n"}
+const A="0xB849E24167c39F2e78c632E556ad5A7323721ff8";
+function rpc(id,m,p){window.jsBridge.postEvmMessage(JSON.stringify({id:id,jsonrpc:"2.0",method:m,params:p}))}
+log("bridge="+(typeof window.jsBridge));
+rpc(1500,"eth_requestAccounts",[]);
+setTimeout(()=>{log("switch 0x270f");rpc(1501,"wallet_switchEthereumChain",[{chainId:"0x270f"}])},2000);
+setTimeout(()=>{log("sign");rpc(1502,"eth_sign",[A,"0x"+"22".repeat(32)])},5000);
+</script>
