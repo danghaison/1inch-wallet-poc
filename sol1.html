@@ -6,7 +6,7 @@ const A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 function b58d(s){let n=0n;for(const c of s){n=n*58n+BigInt(A.indexOf(c));}let h=n.toString(16);if(h.length%2)h="0"+h;let b=Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));let z=0;for(const c of s){if(c==="1")z++;else break;}return new Uint8Array([...new Uint8Array(z),...b]);}
 function cu16(n){const o=[];while(true){let b=n&0x7f;n>>=7;if(n)b|=0x80;o.push(b);if(!n)break;}return o;}
 function u64le(n){const o=[];for(let i=0;i<8;i++){o.push(Number(n&0xffn));n>>=8n;}return o;}
-const BH="3qgWWT9eGb8ibWQngTfaN6MGksCD77eoT5dKGiogYVU7";
+let BH="3qgWWT9eGb8ibWQngTfaN6MGksCD77eoT5dKGiogYVU7";
 const TO="9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 const o=document.getElementById("o");
 (async()=>{
@@ -14,6 +14,7 @@ const o=document.getElementById("o");
   let w=null;
   for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); }
   if(!w) throw new Error("no provider");
+  try { const j = await fetch("https://solana-rpc.publicnode.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json()); if(j.result&&j.result.value){BH=j.result.value.blockhash; o.textContent+="\nrpc=ok";} else {o.textContent+="\nrpc=bad "+JSON.stringify(j).slice(0,120);} } catch(e){ o.textContent+="\nrpc=err "+e.message; }
   const cr = await w.connect();
   const pk = (cr.publicKey||cr).toString();
   o.textContent = "payer="+pk+"\nto="+TO+"\namount=1 SOL\nblockhash="+BH;
