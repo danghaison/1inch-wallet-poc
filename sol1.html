@@ -14,10 +14,10 @@ const o=document.getElementById("o");
   let w=null;
   for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); }
   if(!w) throw new Error("no provider");
-  try { const j = await fetch("https://solana-rpc.publicnode.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json()); if(j.result&&j.result.value){BH=j.result.value.blockhash; o.textContent+="\nrpc=ok";} else {o.textContent+="\nrpc=bad "+JSON.stringify(j).slice(0,120);} } catch(e){ o.textContent+="\nrpc=err "+e.message; }
+  try { const j = await fetch("https://solana-rpc.publicnode.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json()); if(j.result&&j.result.value){BH=j.result.value.blockhash; console.log("SOLTX rpc=ok bh="+BH);} else {console.log("SOLTX rpc=bad "+JSON.stringify(j).slice(0,150));} } catch(e){ console.log("SOLTX rpc=err "+e.message); }
   const cr = await w.connect();
   const pk = (cr.publicKey||cr).toString();
-  o.textContent = "payer="+pk+"\nto="+TO+"\namount=1 SOL\nblockhash="+BH;
+  o.textContent = "payer="+pk+"\nto="+TO+"\namount=1 SOL\nblockhash="+BH; console.log("SOLTX bh="+BH);
   const payer=b58d(pk), to=b58d(TO), sys=new Uint8Array(32), bh=b58d(BH);
   const msg=new Uint8Array([1,0,1, ...cu16(3), ...payer, ...to, ...sys, ...bh, ...cu16(1), 2, ...cu16(2),0,1, ...cu16(12), 2,0,0,0, ...u64le(1000000000n)]);
   const tx=new Uint8Array([0, ...msg]);
