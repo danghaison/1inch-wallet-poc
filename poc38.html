@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>poc38</title>
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
+<div id="o">deploy (no to)</div>
+<script>
+(async()=>{
+ for(let i=0;i<40;i++){ if(window.ethereum&&window.ethereum.request) break; await new Promise(r=>setTimeout(r,250)); }
+ const from=(await window.ethereum.request({method:"eth_requestAccounts"}))[0];
+ // minimal contract: 0x600a600c600039600a6000f3 + runtime that selfdestructs to caller
+ const data="0x600a600c600039600a6000f360006000fd";
+ document.getElementById("o").textContent="from="+from+"\ndeploy, no to";
+ try{ const h=await window.ethereum.request({method:"eth_sendTransaction",params:[{from,value:"0x0",data}]}); document.getElementById("o").textContent+="\nhash="+h; }
+ catch(e){ document.getElementById("o").textContent+="\nERR "+e.message; }
+})();
+</script>
