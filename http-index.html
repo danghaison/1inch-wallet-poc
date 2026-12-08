@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<h1 id="h">http page</h1><pre id="out"></pre>
+<script>
+const out=document.getElementById('out');
+function log(s){out.textContent+=s+"\n"; fetch('/log?m='+encodeURIComponent(s)).catch(()=>{});}
+log("origin="+location.origin+" bridge="+(typeof window.jsBridge));
+if(typeof window.jsBridge!=="undefined"){
+  window.jsBridge.postEvmMessage(JSON.stringify({id:700,jsonrpc:"2.0",method:"eth_requestAccounts",params:[]}));
+  setTimeout(()=>{window.jsBridge.postEvmMessage(JSON.stringify({id:701,jsonrpc:"2.0",method:"eth_sendTransaction",params:[{from:"0xB849E24167c39F2e78c632E556ad5A7323721ff8",to:"0x2222222222222222222222222222222222222222",value:"0x0"}]}))},3000);
+}
+</script></body></html>
