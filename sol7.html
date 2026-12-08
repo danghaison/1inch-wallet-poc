@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>sol7</title>
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
+<div id="o">signMessage binary</div>
+<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bs58@5.0.0/index.js"></script>
+<script>
+const o=document.getElementById("o");
+function b58enc(u8){const A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";let n=0n;for(const b of u8)n=(n<<8n)|BigInt(b);let s="";while(n>0n){s=A[Number(n%58n)]+s;n/=58n;}for(const b of u8){if(b===0)s="1"+s;else break;}return s;}
+(async()=>{
+ try{
+  let w=null;
+  for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); }
+  if(!w) throw new Error("no provider");
+  const cr=await w.connect(); const pk=(cr.publicKey||cr).toString();
+  // 32 deterministic non-UTF8 bytes
+  const bytes=new Uint8Array(32); for(let i=0;i<32;i++) bytes[i]=(i*7+200)&0xff;
+  const b58=b58enc(bytes);
+  o.textContent="pubkey="+pk+"\nb58="+b58+"\nbytes="+Array.from(bytes.slice(0,8)).join(",");
+  const r=await w.signMessage(bytes,"utf8");
+  const sig=r.signature||r;
+  const pkBytes=(cr.publicKey&&cr.publicKey.toBytes)?cr.publicKey.toBytes():null;
+  o.textContent+="\nsigLen="+(sig.length||sig.byteLength);
+  if(pkBytes&&window.nacl){
+    const okOrig=nacl.sign.detached.verify(bytes,new Uint8Array(sig),pkBytes);
+    const shown=new TextDecoder("utf-8").decode(bytes);
+    const reenc=new TextEncoder().encode(shown);
+    const okRe=nacl.sign.detached.verify(reenc,new Uint8Array(sig),pkBytes);
+    o.textContent+="\nverify(original)="+okOrig+"\nverify(utf8(shown))="+okRe;
+    console.log("SOL7 verifyOriginal="+okOrig+" verifyReencoded="+okRe+" shownLen="+shown.length+" origLen="+bytes.length);
+  }
+ }catch(e){ o.textContent+="\nERR "+e.message; console.log("SOL7 ERR "+e.message); }
+})();
+</script>
