@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>poc51 nav</title>
+<body style="font:14px monospace;background:#fff;color:#000;padding:10px">
+<div id="o">internal deeplink dispatch from fullscreen webview</div>
+<a id="l" href="oneinch://open/main/send?to=0x4444444444444444444444444444444444444444&token=0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee&amount=1&chain_id=1">go</a>
+<script>
+setTimeout(()=>{ document.getElementById("o").textContent="navigating…"; location.href=document.getElementById("l").href; }, 1200);
+</script>
