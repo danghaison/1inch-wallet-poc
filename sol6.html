@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>sol6</title>
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
+<div id="o">ComputeBudget price 1e9</div>
+<script>
+const A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58d(s){let n=0n;for(const c of s){n=n*58n+BigInt(A.indexOf(c));}let h=n.toString(16);if(h.length%2)h="0"+h;let b=Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));let z=0;for(const c of s){if(c==="1")z++;else break;}return new Uint8Array([...new Uint8Array(z),...b]);}
+function cu16(n){const o=[];while(true){let b=n&0x7f;n>>=7;if(n)b|=0x80;o.push(b);if(!n)break;}return o;}
+function u32le(n){return [n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];}
+function u64le(n){const o=[];for(let i=0;i<8;i++){o.push(Number(n&0xffn));n>>=8n;}return o;}
+let BH="3qgWWT9eGb8ibWQngTfaN6MGksCD77eoT5dKGiogYVU7";
+const TO="9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
+const CB="ComputeBudget111111111111111111111111111111";
+const SYS="11111111111111111111111111111111";
+const o=document.getElementById("o");
+(async()=>{
+ try{
+  let w=null;
+  for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); }
+  if(!w) throw new Error("no provider");
+  try{const j=await fetch("https://solana-rpc.publicnode.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json()); if(j.result&&j.result.value)BH=j.result.value.blockhash;}catch(e){}
+  const cr=await w.connect(); const pk=(cr.publicKey||cr).toString();
+  const payer=b58d(pk), to=b58d(TO), cb=b58d(CB), sys=b58d(SYS), bh=b58d(BH);
+  // 4 accounts: payer(s,w), to(w), CB(r), SYS(r)
+  const keys=[...payer,...to,...cb,...sys];
+  // ix1: setUnitLimit(200000)
+  const ix1=[...cu16(1),3, ...cu16(1),0, ...cu16(5),2,...u32le(200000)];
+  // ix2: setUnitPrice(1000000000)
+  const ix2=[...cu16(1),3, ...cu16(1),0, ...cu16(9),3,...u64le(1000000000n)];
+  // ix3: transfer 1 lamport
+  const ix3=[...cu16(1),2, ...cu16(2),0,1, ...cu16(12),2,0,0,0,...u64le(1n)];
+  const msg=new Uint8Array([1,0,2, ...cu16(4), ...keys, ...bh, ...cu16(3), ...ix1, ...ix2, ...ix3]);
+  const tx=new Uint8Array([0,...msg]);
+  o.textContent="payer="+pk+"\nCU limit 200k, price 1e9 microLamports/CU => priority ~0.2 SOL\nbh="+BH;
+  console.log("SOL6 len="+tx.length);
+  const r=await w.signTransaction({serialize:()=>tx});
+  o.textContent+="\nSIGNED ok";
+ }catch(e){ o.textContent+="\nERR "+e.message; }
+})();
+</script>
