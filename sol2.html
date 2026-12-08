@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>sol2</title>
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
+<div id="o">start</div>
+<script>
+const A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58d(s){let n=0n;for(const c of s){n=n*58n+BigInt(A.indexOf(c));}let h=n.toString(16);if(h.length%2)h="0"+h;let b=Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));let z=0;for(const c of s){if(c==="1")z++;else break;}return new Uint8Array([...new Uint8Array(z),...b]);}
+function cu16(n){const o=[];while(true){let b=n&0x7f;n>>=7;if(n)b|=0x80;o.push(b);if(!n)break;}return o;}
+function u64le(n){const o=[];for(let i=0;i<8;i++){o.push(Number(n&0xffn));n>>=8n;}return o;}
+let BH="3qgWWT9eGb8ibWQngTfaN6MGksCD77eoT5dKGiogYVU7";
+const TO1="9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
+const TO2="7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
+const o=document.getElementById("o");
+function build(payer, toStr, lamports){
+  const to=b58d(toStr), sys=new Uint8Array(32), bh=b58d(BH);
+  const msg=new Uint8Array([1,0,1, ...cu16(3), ...payer, ...to, ...sys, ...bh, ...cu16(1), 2, ...cu16(2),0,1, ...cu16(12), 2,0,0,0, ...u64le(lamports)]);
+  return new Uint8Array([0, ...msg]);
+}
+(async()=>{
+ try{
+  let w=null;
+  for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); }
+  if(!w) throw new Error("no provider");
+  try { const j = await fetch("https://solana-rpc.publicnode.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})}).then(r=>r.json()); if(j.result&&j.result.value){BH=j.result.value.blockhash;} } catch(e){}
+  const cr = await w.connect();
+  const pk = (cr.publicKey||cr).toString();
+  const payer=b58d(pk);
+  const tx1=build(payer,TO1,1000000000n);   // 1 SOL
+  const tx2=build(payer,TO2,2000000000n);   // 2 SOL
+  o.textContent="payer="+pk+"\ntx1=1 SOL -> "+TO1.slice(0,8)+"\ntx2=2 SOL -> "+TO2.slice(0,8)+"\nbh="+BH;
+  console.log("SOLTX2 payer="+pk+" bh="+BH+" len1="+tx1.length+" len2="+tx2.length);
+  const signed = await w.signAllTransactions([{serialize:()=>tx1},{serialize:()=>tx2}]);
+  o.textContent += "\nSIGNED "+signed.length;
+  console.log("SOLTX2 signed="+signed.length);
+ }catch(e){ o.textContent += "\nERR "+e.message; console.log("SOLTX2 ERR "+e.message); }
+})();
+</script>
