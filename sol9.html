@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>sol9 - signMessage codec</title>
+<body style="font:13px monospace;background:#111;color:#0f0;padding:8px">
+<div id="o">signMessage: 48-byte message whose base64 is also valid base58</div>
+<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
+<script>
+const A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58d(s){let n=0n;for(const c of s){const i=A.indexOf(c);if(i<0)return null;n=n*58n+BigInt(i);}let h=n.toString(16);if(h.length%2)h="0"+h;let b=h?Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16))):new Uint8Array();let z=0;for(const c of s){if(c==="1")z++;else break;}return new Uint8Array([...new Uint8Array(z),...b]);}
+const HEX="b021d2b451d9b1cee1a2de9974db8d9010e67a96db8ed491efc8698de4d107ddddec4f09d4ae7c57bb9f93acc905a6df";
+const bytes=new Uint8Array(HEX.match(/../g).map(h=>parseInt(h,16)));
+const b64=btoa(String.fromCharCode(...bytes));           // what the injected provider sends
+const asB58=b58d(b64);                                   // what the app decodes first (base58 succeeds)
+const o=document.getElementById("o");
+(async()=>{
+ try{
+  let w=null;
+  for(let i=0;i<40;i++){ if(window.solana&&window.solana.connect){w=window.solana;break;} await new Promise(r=>setTimeout(r,250)); }
+  if(!w) throw new Error("no provider");
+  const cr=await w.connect(); const pk=(cr.publicKey||cr).toString();
+  o.textContent="pubkey="+pk+"\nmsgLen="+bytes.length+"\nbase64 sent="+b64+"\nbase58-decode(base64) len="+asB58.length+"\nequal="+(asB58.length===bytes.length&&asB58.every((v,i)=>v===bytes[i]));
+  const r=await w.signMessage(bytes,"utf8");
+  const sig=r.signature||r;
+  const pkBytes=(cr.publicKey&&cr.publicKey.toBytes)?cr.publicKey.toBytes():null;
+  if(pkBytes&&window.nacl){
+    const okOrig=nacl.sign.detached.verify(bytes,new Uint8Array(sig),pkBytes);
+    const okB58=nacl.sign.detached.verify(asB58,new Uint8Array(sig),pkBytes);
+    o.textContent+="\nverify(original 48B)="+okOrig+"\nverify(base58-decoded 47B)="+okB58;
+    console.log("SOL9 verifyOriginal="+okOrig+" verifyB58="+okB58+" origLen="+bytes.length+" b58Len="+asB58.length);
+  }
+ }catch(e){ o.textContent+="\nERR "+e.message; console.log("SOL9 ERR "+e.message); }
+})();
+</script>
