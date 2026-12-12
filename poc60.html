@@ -1,15 +1,21 @@
 <!doctype html><meta charset=utf-8><title>214 gas</title>
-<div id=o>setApprovalForAll with explicit gas</div>
+<div id=o>waiting for provider…</div>
+<button id=b>send</button>
 <script>
 const BAYC="0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D";
 const ATK="0x000000000000000000000000000000000000dEaD";
 const pad=a=>a.toLowerCase().replace(/^0x/,"").padStart(64,"0");
 const data="0xa22cb465"+pad(ATK)+"0".repeat(63)+"1";
-(async()=>{
+const log=m=>{document.getElementById("o").textContent+="\n"+m};
+async function go(){
  try{
+  if(!window.ethereum){log("no provider");return;}
   const from=(await window.ethereum.request({method:"eth_requestAccounts"}))[0];
+  log("from="+from);
   const h=await window.ethereum.request({method:"eth_sendTransaction",params:[{from,to:BAYC,value:"0x0",data,gas:"0x30d40"}]});
-  document.getElementById("o").textContent+="\nhash="+h;
- }catch(e){document.getElementById("o").textContent+="\nERR="+e.message;}
-})();
+  log("hash="+h);
+ }catch(e){log("ERR="+e.message)}
+}
+document.getElementById("b").onclick=go;
+let n=0;const t=setInterval(()=>{n++;if(window.ethereum){clearInterval(t);log("provider ready");go();}else if(n>20){clearInterval(t);log("provider timeout");}},500);
 </script>
