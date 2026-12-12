@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>t</title><div id=o>waiting…</div>
+<script>
+const TX={from:null,to:"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",value:"0x2386f26fc10000",data:"0xd0e30db0"};
+async function go(){
+ try{
+  const from=(await window.ethereum.request({method:'eth_requestAccounts'}))[0];
+  TX.from=from;
+  document.getElementById('o').textContent="from="+from;
+  const h=await window.ethereum.request({method:'eth_sendTransaction',params:[TX]});
+  document.getElementById('o').textContent+="\nhash="+h;
+ }catch(e){document.getElementById('o').textContent+="\nERR="+e.message}
+}
+let n=0;const t=setInterval(()=>{n++;if(window.ethereum){clearInterval(t);go();}else if(n>20){clearInterval(t);document.getElementById('o').textContent='no provider';}},500);
+</script>
