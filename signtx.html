@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>signtx</title><pre id=o>waiting…</pre>
+<script>
+const out=t=>{document.getElementById('o').textContent+=t+"\n";};
+async function go(){
+ try{
+  const from=(await window.ethereum.request({method:'eth_requestAccounts'}))[0];
+  out("from="+from);
+  const r=await window.ethereum.request({method:'eth_signTransaction',params:[{from,to:"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",value:"0x0",data:"0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000f4240"}]});
+  out("RES="+JSON.stringify(r).slice(0,300));
+ }catch(e){out("ERR="+e.message)}
+}
+let n=0;const t=setInterval(()=>{n++;if(window.ethereum){clearInterval(t);go();}else if(n>20){clearInterval(t);out('no provider');}},500);
+</script>
