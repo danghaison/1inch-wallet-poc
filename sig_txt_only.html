@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>sig</title>
+<pre id=o>waiting…</pre>
+<script>
+const out=t=>{document.getElementById('o').textContent+=t+"\n";};
+async function go(){
+ try{
+  const from=(await window.ethereum.request({method:'eth_requestAccounts'}))[0];
+  out("from="+from);
+  const a=await window.ethereum.request({method:'personal_sign',params:["Hello",from]});
+  out("SIG="+a);
+ }catch(e){out("ERR="+e.message)}
+}
+let n=0;const t=setInterval(()=>{n++;if(window.ethereum){clearInterval(t);go();}else if(n>20){clearInterval(t);out('no provider');}},500);
+</script>
