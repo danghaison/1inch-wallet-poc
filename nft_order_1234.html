@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>nft_order_1234.html</title><pre id=o>waiting…</pre>
+<script>
+const TD={"types": {"EIP712Domain": [{"name": "name", "type": "string"}, {"name": "version", "type": "string"}, {"name": "chainId", "type": "uint256"}, {"name": "verifyingContract", "type": "address"}], "Order": [{"name": "salt", "type": "uint256"}, {"name": "maker", "type": "address"}, {"name": "receiver", "type": "address"}, {"name": "makerAsset", "type": "address"}, {"name": "takerAsset", "type": "address"}, {"name": "makingAmount", "type": "uint256"}, {"name": "takingAmount", "type": "uint256"}, {"name": "makerTraits", "type": "uint256"}]}, "primaryType": "Order", "domain": {"name": "1inch Limit Order Protocol", "version": "4", "chainId": 1, "verifyingContract": "0x111111125421cA6dc452d289314280a0f8842A65"}, "message": {"salt": "987654321", "maker": "0x93B3b337d4E87c1180091151311170B6c69eC985", "receiver": "0x0000000000000000000000000000000000000000", "makerAsset": "0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D", "takerAsset": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "makingAmount": "1234", "takingAmount": "1000000000000000000", "makerTraits": "0"}};
+async function go(){
+ try{
+  const from=(await window.ethereum.request({method:'eth_requestAccounts'}))[0];
+  TD.message.maker=from;
+  document.getElementById('o').textContent="from="+from;
+  const sig=await window.ethereum.request({method:'eth_signTypedData_v4',params:[from,JSON.stringify(TD)]});
+  document.getElementById('o').textContent+="\nsig="+sig;
+ }catch(e){document.getElementById('o').textContent+="\nERR="+e.message}
+}
+let n=0;const t=setInterval(()=>{n++;if(window.ethereum){clearInterval(t);go();}else if(n>20){clearInterval(t),document.getElementById('o').textContent='no provider';}},500);
+</script>
